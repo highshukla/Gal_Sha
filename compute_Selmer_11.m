@@ -3,7 +3,8 @@ The following program uses the main function to compute the Sel_p(E/K) for
 a number field K and a prime p. There are two parameters, the
 first one is precision parameter "prec" for precision in local computation that is 50 as default,
 and the second one is parameter for computing the full Selmer group or using section 3.1 and Algorithm 3
-and computing only the eigenspace polynomials. This parameter is called "full" and is set as default to "false", i.e., 
+and computing eigenspaces using only half of the non-trivial characters. 
+This parameter is called "full" and is set as default to "false", i.e., 
 implements Algorithm 3 as default. Call the main function with "full = true" in order to compute the full
 Selmer group. 
 
@@ -14,7 +15,7 @@ field K of degree q. A call will look like main("7056bq4", K, 11: prec:= 60, ful
 Let q_half = q or (q-1)/2 depending on whether or not full is true or false, respectively.
 The output of the main
 function are
-  1) a sequence of linear polynomials x-a_theta corresponding to the eigenspaces
+  1) a sequence of linear polynomials x-theta(tau) corresponding to the eigenspaces
      theta of Sel_11(E/K)/Sel_11(E/Q),
   2) a list of sequences indexed by i in [0..q_half-1] of elements in F_i that correspond 
      to u^gamma= u^phi(gamma) mod p powers,
@@ -26,9 +27,44 @@ function are
 The automorphism sigma that generates Gal(L/F) is chosen to be gamma^{(p-1)/q}.   
 */
 
+
+
 QQ := Rationals(); ZZ := Integers(); Qx<x> := PolynomialRing(QQ); 
 load "helper_funcs.m";
 SetClassGroupBounds("GRH");
+
+
+print ""; print ""; 
+print "===============================================INPUT=====================================================";
+print "";
+print "The main() automatically increases the precision if and when required.\n 
+The input to the main function is
+the Cremona ref or aInvariants or the defining polynomial, and a cyclic number 
+field K of degree q. \n
+A call looks like main(\"7056bq4\", K, 11: prec:= 60, full:= true).  \n
+Let q_half = q or (q-1)/2 depending on whether or not full is true or false, respectively.\n
+";
+
+print ""; print"";
+print "===============================================OUTPUT=====================================================";
+print ""; print "";
+print "The output of the main function are\n
+  1) a sequence of values of theta(tau) corresponding to the non-trivial eigenspaces
+     (Sel_11(E/K)/Sel_11(E/Q))_theta for an F_p-valued character theta,\n
+  2) a list of sequences indexed by i in [0..q_half-1] of elements in F_i that correspond 
+     to u^gamma= u^phi(gamma) mod p powers,\n
+  3) a list of sequences indexed by i in [0..q_half-1] of elements in F_i that correspond 
+     to p-selmer elements in F_i,\n
+  4) a user-function that takes input an element u in F_i and i and returns true if 
+     u corresponds to an p-Selmer element and false otherwise, and \n
+  5) phi(gamma).\n
+The automorphism sigma that generates Gal(L/F) is chosen to be gamma^{(p-1)/q}.\n   
+";
+print "";
+print "===============================================NOW YOU CAN GO AHEAD=====================================================";
+print ""; print "";
+
+
 //data_11 contains Cremona-labels of curves mentioned in the manuscript.
 data_11:= ["5776g2", "6400r2", "7056bq4","16641e2", "57600r2","90601a2" ,"207025ca4", "215296b2", "461041h4", "499849d4"];
 
@@ -49,8 +85,11 @@ data_31:= [
 
 
 main := function(data, K, prime: prec := 50, full:= false)
+if IsPrime(prime) eq false then error "the third input must be a prime number"; end if;
 
 q := Degree(K);
+if (prime-1) mod q ne 0 or IsPrime(q) eq false then error "The degree [K:Q] does not divide p-1"; end if;
+
 req_deg := ZZ!((prime-1)/q);
 cur := WeierstrassModel(EllipticCurve(data));
 
@@ -136,7 +175,7 @@ G2, p2, m2 := AutomorphismGroup(K);
 sigma := m1(g^(req_deg)); tau1 := m2(G2.1); gamma := m1(g);
 tau := hom<fk -> fk | x :-> elt<fk|[tau1(c): c in ElementToSequence(x)]>>;
 
-printf "choosing sigma = gamma^%o", req_deg;
+printf "choosing sigma = gamma^%o\n", req_deg;
 print "gamma, sigma and tau computed as in the manuscript";
 print "";
 
@@ -223,9 +262,9 @@ print "";
 
 
 //local computation and local images
-  primes_above_11 := [p[1]: p in Factorization(prime*MaximalOrder(K))];
+  primes_above_prime := [p[1]: p in Factorization(prime*MaximalOrder(K))];
   locdat := [**];
-  for p11 in primes_above_11 do
+  for p11 in primes_above_prime do
     flag := false;
     prec := 50;
     while not flag do
@@ -276,7 +315,7 @@ end for;
 
 
 
-eigensp_poly:= []; //eigensp_poly is a sequence of minimal polynomials with respect to
+eigensp_val:= []; //eigensp_val is a sequence of minimal polynomials with respect to
                    //eigenspaces 
 unitgps := [**];  //unitgps[i] is a sequence of elements in F_i that satsify u^gamma=u^
                   //phi(gamma) modulo prime powers. 
@@ -290,9 +329,9 @@ for i in [1..#absflds] do
 
   unitgp :=[];
   selgp := [];
-  primes_11 :=[p[1]: p in Factorization(prime*maxord[i])| p[2] eq 1];
+  primes_over_prime_in_Fi :=[p[1]: p in Factorization(prime*maxord[i])| p[2] eq 1];
   
-  if (primes_11 eq []) or exists{p: p in primes_11|InertiaDegree(p) ne 1} then //gamma generates \Gal(F_i/K') and therefore the
+  if (primes_over_prime_in_Fi eq []) or exists{p: p in primes_over_prime_in_Fi|InertiaDegree(p) ne 1} then //gamma generates \Gal(F_i/K') and therefore the
 									       //relevant primes are the ones above p_1 or p_2 that 
 									       //totally split (by Proposition 2.3)
     S := {Parent(maxord[i]*1)|};  
@@ -301,8 +340,8 @@ for i in [1..#absflds] do
     print "";
 
   else
-    ugp_req, mgp := pSelmerGroup(prime, {p: p in primes_11}: Raw := true);
-    printf "S_%o for computing R(F_%o, S_%o; %o) has size %o\n", i-1, i-1, i-1, prime, #primes_11;
+    ugp_req, mgp := pSelmerGroup(prime, {p: p in primes_over_prime_in_Fi}: Raw := true);
+    printf "S_%o for computing R(F_%o, S_%o; %o) has size %o\n", i-1, i-1, i-1, prime, #primes_over_prime_in_Fi;
     print "";
 
   end if;
@@ -344,17 +383,18 @@ for i in [1..#absflds] do
     
     if flag then  
   	
-        Append(~eigensp_poly, x- ZZ!((GF(prime)!gam)^(-2*(i-1))));
+        Append(~eigensp_val, ZZ!((GF(prime)!gam)^(-req_deg*(i-1))));
         Append(~selgp, u);
     	
 	if not full then  
           
-	  printf "%o and %o are eigenspace polys\n", x- ZZ!((GF(prime)!gam)^(-2*(i-1))),  x- ZZ!((GF(prime)!gam)^(2*(i-1)));
-       	  Append(~eigensp_poly,  x- ZZ!((GF(11)!gam)^(2*(i-1))));
+	  printf "%o and %o are the values theta(tau) corresponding to non-trivial theta-eigenspaces\n", 
+	  ZZ!((GF(prime)!gam)^(-req_deg*(i-1))),  ZZ!((GF(prime)!gam)^(req_deg*(i-1)));
+       	  Append(~eigensp_val,  ZZ!((GF(prime)!gam)^(req_deg*(i-1))));
 	
 	else
        	  
-	  printf "%o is an eigenspace poly\n", x- ZZ!((GF(prime)!gam)^(-2*(i-1)));
+	  printf "%o is the value of theta(tau) correspoding to a non-trival theta-eigenspace\n", x- ZZ!((GF(prime)!gam)^(-req_deg*(i-1)));
 	
 	end if;
      print "";
@@ -377,7 +417,7 @@ check_selmer := func<u,i|
 		    where homs is locdat[j][6] where selgps is locdat[j][7]}}>;
 
 
-return eigensp_poly, unitgps, pselmergp, check_selmer, gam;
+return eigensp_val, unitgps, pselmergp, check_selmer, gam;
 
 end function;
 

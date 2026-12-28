@@ -20,7 +20,7 @@ The files above have the following descriptions:
 - check_vis.m:  this file checks the claims in Section A.2 in the manuscript. 
 
 - check_Lval_K11.m: this file checks that the 11-part of the factorization of the
-                    special L-value ideal varies as conjectured in Proposition 1.5 
+                    special L-value ideal varies as conjectured in Question 1 
                     in the manuscript w.r.t the Galois action on Sha[11] of the 
                     curves in the file curves_K11.m
 

@@ -1,5 +1,5 @@
 //This file checks for changes in the ideal factorization of special L-value of curves
-//mentioned in the table in the Example 1.7 in the manuscript and the curve in the Remark 3.6
+//mentioned in the table in the Example 1.8 in the manuscript and the curve in the Remark 3.6
 //in the manuscript. We would use the Cremona labels of the curves here as Magma
 //recognizes the curves with Cremona labels. The labels are saved in the array
 //data_vals_11
@@ -13,7 +13,7 @@ data_vals_11_lmfdb:= [d[2]: d in data]; Remove(~data_vals_11_lmfdb, 7);
 
 
 eigenspacepolys :=
-[[(Qx.1-5),(Qx.1-9)],[(Qx.1-5),(Qx.1-9)],[(Qx.1-3),(Qx.1-4)],[(Qx.1-5),(Qx.1-9)],[(Qx.1-3),(Qx.1-4)],[(Qx.1-3),(Qx.1-4)],[(Qx.1-3),(Qx.1-4)],[(Qx.1-5),(Qx.1-9)],[(Qx.1-5),(Qx.1-9)]];
+[[5,9],[ 5, 9],[ 3, 4],[ 5, 9],[ 3, 4],[ 3, 4],[ 3, 4],[ 5, 9],[ 5, 9]];
 
 ideals := [];
 prec := 15; //starting precision for L-value computations
@@ -52,7 +52,7 @@ for j in [1..#data_vals_11] do
   if Discriminant(cur) gt 0 then rp := 2*rp; end if; 
   lval := Evaluate(La,1)*SquareRoot(1.0*Conductor(d^4))/RootNumber(a)/rp;
   cond := Conductor(cur);
-  //computing zeta as in Theorem 1.7 in the manuscript.
+  //computing zeta as in Theorem 1.3 in the manuscript.
   zeta := (C!((d^4)(cond)))^3*SquareRoot(RootNumber(cur));
   print "zeta*L-value is real:",  zeta*lval;
   lval := zeta*lval; 
@@ -84,20 +84,21 @@ for j in [1..#data_vals_11] do
 print "";
 end for;
 assert #ideals eq #data_vals_11;
-print "--------------------------------------------------------";
-print "curve                ideal       eigensp. poly";
-print "--------------------------------------------------------";
+print "ideals 1 and 2 of Q(\zeta_5)^+ are p_2\bar{p_2} and p_1\bar{p_1}, respectively from the manuscript"; 
+print "--------------------------------------------------------------------";
+print "curve                ideal       theta(tau) for non-trivial eigensp.";
+print "--------------------------------------------------------------------";
 for j in [1..#data_vals_11] do 
 printf "%o              %o             %o, %o\n",data_vals_11[j], ideals[j], eigenspacepolys[j][1],
 eigenspacepolys[j][2];
-print "--------------------------------------------------------";
+print "--------------------------------------------------------------------";
 end for;
    
   
 
 
 print ""; print "";
-print "Now computing for curve with Cremona label 207025ca4 and LMFDB label 207025.by1 as in Remark 3.6: ";
+print "Now computing for curve with Cremona label 207025ca4 and LMFDB label 207025.by1 as in Remark 3.4: ";
   cur := EllipticCurve("207025ca4"); curK := BaseChange(cur, K);
   print "Elliptic curve: ", cur;
   La := LSeries(cur, a: Precision := prec);
@@ -119,8 +120,9 @@ print "Now computing for curve with Cremona label 207025ca4 and LMFDB label 2070
   poslvals := [<c,lval/ktoC(k!(&*[idealgens[i][c[i]]: i in [1..#fact]]))^2>: c in {<1>,<2>}];
 
   for p in poslvals do 
-    if exists{i : i in [-10..10]| Type(almostInteger(p[2]/u^i: p := prec-3)) ne Type(false)} then
-      printf "%o ideal of Q(zeta_5)^+ appears with multiplicity 2 and the eigenspace polynomials are %o, %o\n",
-p[1][1], (x-5), (x-9);
+    if exists{i : i in [-100..100]| Type(almostInteger(p[2]/u^i: p := prec-3)) ne Type(false)} then
+      printf "%o ideal of Q(zeta_5)^+ appears with multiplicity 2 and the values of theta(tau) with non trivial 
+     eigenspaces are %o, %o\n",
+p[1][1], 5, 9;
     end if;
     end for;
