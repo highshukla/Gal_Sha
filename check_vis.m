@@ -2,14 +2,22 @@
 load "helper_funcs.m";
 E1 := EllipticCurve("9450dj1"); 
 E2 := EllipticCurve("9450dk1");
-
+print ""; print "";
+print "=========================STARTING THE COMPUTATION===============================\n";
+print "";
+print "-------------------------INPUT CONGRUENT CURVES E1, E2, AND FIELD K------------------------\n";
+print "";
 printf "The curve E1 is %o and E2 is %o \n", CremonaReference(E1), CremonaReference(E2);
 P := PolynomialRing(Rationals()); polK := P![ -1, 3, 3, -4, -1, 1 ];
 K := ext<Rationals()|polK>;
+print ""; print "";
 printf "Defining polynomial of the field K is:", DefiningPolynomial(K);
 G, p,m:= AutomorphismGroup(K); tau := m(G.1);
 printf "K.1 maps to %o under tau \n", tau(K.1);
 E1K := BaseChange(E1,K); E2K := BaseChange(E2,K);
+print "";
+print "---------------------------------ARITHMETIC SIDE COMPUTATION-----------------------------\n";
+print "";
 point_coordinates :=  [
     [K.1^4 - 3*K.1^2 + 1,
         2*K.1^4 - K.1^3 - 6*K.1^2 + 2*K.1 + 1,
@@ -52,6 +60,10 @@ points_E2K[3],11);
 print "";
 print "Eigenvalues of the matrix M are:", Eigenvalues(M);
 print "";
+
+print "------------------------------------ANALYTIC SIDE COMPUTATION------------------------------\n";
+print "";
+
 prec := 20; //starting precision for L-value computations
 C := ComplexField(prec);
 K := Subfields(CyclotomicField(11),5)[1][1]; // K= Q(zeta_11)^+
@@ -80,7 +92,7 @@ rp := RealPeriod(E1); //Real period of curve
 if Discriminant(E1) gt 0 then rp := 2*rp; end if; 
 lval := Evaluate(La,1)*SquareRoot(1.0*Conductor(d^4))/RootNumber(a)/rp;
 cond := Conductor(E1);
-  //computing zeta as in Theorem 1.7 in the manuscript.
+  //computing zeta as in Theorem 1.3 in the manuscript.
 zeta := (C!((d^4)(cond)))^3*SquareRoot(RootNumber(E1));
 print "zeta*L-value is real:",  zeta*lval; print "";
 lval := zeta*lval; 
@@ -109,10 +121,11 @@ p59elts := [p where bool, p := IsPrincipal(pideal): pideal in p59];
 poslvals := [lval/ktoC(k!p): p in p59elts];
 for p in poslvals do 
     if exists{i : i in [-10..10]| Type(almostInteger(p/u^i: p := prec-4)) ne Type(false)} then
-      print "found the ideal and hence (11)| (L(E,chi))";
+      print "found the ideal and hence the ideal (11) exactly divides the ideal (L(E,chi)) in Z[\zeta_5]";
       break;
     end if;
   end for;
 
 print "";
+print ""; print "==================================END OF VERIFICATION====================================\n";
 
